@@ -42,19 +42,7 @@ public:
 
     // Funciones de desbloqueo
     UFUNCTION(BlueprintCallable, Category = "Upgrades")
-    void UnlockClientvip();
-
-    UFUNCTION(BlueprintCallable, Category = "Upgrades")
-    void UnlockClientIndigent();
-
-    UFUNCTION(BlueprintCallable, Category = "Upgrades")
-    void UnlockHeadset();
-
-    UFUNCTION(BlueprintCallable, Category = "Upgrades")
-    void UnlockSandwich();
-
-    UFUNCTION(BlueprintCallable, Category = "Upgrades")
-    void UnlockDrink();
+    void UnlockThing(bool isUnlocked);
 
     // Funciones de compra
     UFUNCTION(BlueprintCallable, Category = "Upgrades")

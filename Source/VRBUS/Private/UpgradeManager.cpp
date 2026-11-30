@@ -20,29 +20,10 @@ void AUpgradeManager::BeginPlay()
     Super::BeginPlay();
 }
 
-void AUpgradeManager::UnlockClientvip()
-{
-    ClientVipUNL = true;
-}
 
-void AUpgradeManager::UnlockClientIndigent()
+void AUpgradeManager::UnlockThing(bool isUnlocked)
 {
-    ClientIndigentUNL = true;
-}
-
-void AUpgradeManager::UnlockHeadset()
-{
-    HeadsetUNL = true;
-}
-
-void AUpgradeManager::UnlockSandwich()
-{
-    SandwichUNL = true;
-}
-
-void AUpgradeManager::UnlockDrink()
-{
-    DrinkUNL = true;
+	isUnlocked = true;
 }
 
 int32 AUpgradeManager::BuyHeadset()
