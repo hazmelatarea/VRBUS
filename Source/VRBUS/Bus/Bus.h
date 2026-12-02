@@ -1,29 +1,55 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
+#include "GameFramework/Actor.h"
 #include "Bus.generated.h"
 
 UCLASS()
-class VRBUS_API ABus : public ACharacter
+class VRBUS_API ABus : public AActor
 {
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this character's properties
 	ABus();
 
+	UFUNCTION(BlueprintCallable, Category = "Bus")
+	virtual void DriveUp();
+
+	UFUNCTION(BlueprintCallable, Category = "Bus")
+	virtual void DriveDown();
+
+	UFUNCTION(BlueprintCallable, Category = "Bus")
+	virtual void DriveLeft();
+
+	UFUNCTION(BlueprintCallable, Category = "Bus")
+	virtual void DriveRight();
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Bus")
+	void ApplyUpgrade(UObject* Upgrade);
+	virtual void ApplyUpgrade_Implementation(UObject* Upgrade);
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bus")
+	float Speed = 0.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bus")
+	float SpeedMAX = 1000.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bus")
+	bool Door = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bus")
+	int32 AvailableSeats = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bus")
+	int32 OccupiedSeats = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bus")
+	TArray<TObjectPtr<UObject>> AppliedUpgrades;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bus")
+	int32 DriveMode = 0;
+
 protected:
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
-	// Called to bind functionality to input
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
 };
