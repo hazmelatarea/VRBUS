@@ -9,6 +9,10 @@ class APlaye;
 class UCameraComponent;
 class UMotionControllerComponent;
 class APlayerController;
+class UBusDriveControlComponent;
+class UEnhancedInputComponent;
+class UInputAction;
+struct FInputActionValue;
 
 UCLASS(ClassGroup = (VR), meta = (BlueprintSpawnableComponent))
 class VRBUS_API UControler : public UActorComponent
@@ -19,6 +23,7 @@ public:
 	UControler();
 
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 		FActorComponentTickFunction* ThisTickFunction) override;
 
@@ -47,6 +52,26 @@ public:
 	UPROPERTY(EditAnywhere, Category = "VR|Settings")
 	float InteractionDistance = 300.f;
 
+	/** Distance from the camera to the inferred driver-door point at which A can toggle the seat. */
+	UPROPERTY(EditAnywhere, Category = "VR|Driver Seat", meta = (ClampMin = "0.0"))
+	float DriverEntryRadius = 200.0f;
+
+	/** Tuning offsets in bus-local centimeters. BP_Bus_old faces local +X. */
+	UPROPERTY(EditAnywhere, Category = "VR|Driver Seat")
+	float DriverDoorForwardOffset = 0.0f;
+
+	UPROPERTY(EditAnywhere, Category = "VR|Driver Seat")
+	float DriverDoorSideOffset = 35.0f;
+
+	UPROPERTY(EditAnywhere, Category = "VR|Driver Seat")
+	float DriverDoorViewHeight = 160.0f;
+
+	UPROPERTY(EditAnywhere, Category = "VR|Driver Seat")
+	float DriverSeatBackOffset = 55.0f;
+
+	UPROPERTY(EditAnywhere, Category = "VR|Driver Seat")
+	float DriverSeatViewHeightOffset = 55.0f;
+
 	//Jump force settings
 	UPROPERTY(EditAnywhere, Category = "VR|Settings")
 	float JumpForce = 400.f;
@@ -69,12 +94,32 @@ public:
 	FKey InteractKey;
 
 	UPROPERTY(EditAnywhere, Category = "VR|Keys")
+	FKey LeftInteractKey;
+
+	UPROPERTY(EditAnywhere, Category = "VR|Keys")
+	FKey ExitDriveKey;
+
+	UPROPERTY(EditAnywhere, Category = "VR|Keys")
+	FKey DriverSeatToggleKey;
+
+	UPROPERTY(EditAnywhere, Category = "VR|Keys")
+	FKey DriverSeatToggleVRKey;
+
+	UPROPERTY(EditAnywhere, Category = "VR|Keys")
 	FKey JumpKey;
 
 	void MovePlayer(float DeltaTime);
 	void RotateView(float DeltaTime);
-	void CheckInteraction();
-	void HandleInteraction();
+	void UpdateHandControl(UMotionControllerComponent* Hand, const FKey& TriggerKey,
+		bool bLeftHand, bool& bWasPressed, TWeakObjectPtr<UBusDriveControlComponent>& ActiveBusControl);
+	void TryBindEnhancedHandActions();
+	void ToggleDriverSeatMode();
+	bool FindNearbyDriverBus(AActor*& OutBus, FTransform& OutSeatView, FTransform& OutExitView) const;
+	void OnLeftGrabPressed(const FInputActionValue& Value);
+	void OnLeftGrabReleased(const FInputActionValue& Value);
+	void OnRightGrabPressed(const FInputActionValue& Value);
+	void OnRightGrabReleased(const FInputActionValue& Value);
+	void ExitDriveMode();
 
 	UFUNCTION(BlueprintCallable, Category = "VR")
 	void Jump();
@@ -84,10 +129,16 @@ private:
 	UPROPERTY()
 	UCameraComponent* Camera;
 
-	UPROPERTY()
-	AActor* HitActor = nullptr;
-
 	bool bTriggerWasPressed = false;
+	bool bLeftTriggerWasPressed = false;
+	bool bExitDriveWasPressed = false;
+	bool bDriverSeatToggleWasPressed = false;
+	TWeakObjectPtr<UBusDriveControlComponent> LeftActiveBusControl;
+	TWeakObjectPtr<UBusDriveControlComponent> RightActiveBusControl;
+	TWeakObjectPtr<UBusDriveControlComponent> DrivenBusControl;
+	TWeakObjectPtr<UEnhancedInputComponent> BoundEnhancedInput;
+	bool bLeftGrabActionDown = false;
+	bool bRightGrabActionDown = false;
 
 	bool bIsJumping = false;
 	bool bJumpWasPressed = false;
