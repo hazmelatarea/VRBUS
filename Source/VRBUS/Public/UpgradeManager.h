@@ -40,9 +40,15 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Upgrades")
     int32 valor;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Upgrades")
+    ETipoObjeto qtipo;
+
     // Funciones de desbloqueo
     UFUNCTION(BlueprintCallable, Category = "Upgrades")
-    void UnlockThing(bool isUnlocked);
+    void UnlockThing(bool isUnlocked);    
+    
+    UFUNCTION(BlueprintCallable, Category = "Caja")
+    void CambiarTipo(int32 value, int NewTipo);
 
     // Funciones de compra
 

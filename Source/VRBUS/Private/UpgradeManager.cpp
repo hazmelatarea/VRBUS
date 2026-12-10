@@ -19,7 +19,25 @@ void AUpgradeManager::BeginPlay()
 {
     Super::BeginPlay();
 }
-
+void AUpgradeManager::CambiarTipo(int32 value, int NewTipo)
+{
+    switch (NewTipo)
+    {
+    case 0:
+        qtipo = ETipoObjeto::Casco;
+        break;
+    case 1:
+        qtipo = ETipoObjeto::Bebida;
+        break;
+    case 2:
+        qtipo = ETipoObjeto::Sandwich;
+        break;
+    default:
+        UE_LOG(LogTemp, Warning, TEXT("Tipo de objeto no válido"));
+        break;
+    }
+	SpawnBox(value, qtipo);
+}
 
 void AUpgradeManager::UnlockThing(bool isUnlocked)
 {

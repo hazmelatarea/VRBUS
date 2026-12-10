@@ -19,6 +19,7 @@ ETipoObjeto ACajaObjetos::GetTipo() const
     return Tipo;
 }
 
+
 void ACajaObjetos::SpawnObject()
 {
 
