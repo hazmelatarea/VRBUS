@@ -26,20 +26,6 @@ void AUpgradeManager::UnlockThing(bool isUnlocked)
 	isUnlocked = true;
 }
 
-int32 AUpgradeManager::BuyHeadset()
-{
-    return 0;
-}
-
-int32 AUpgradeManager::BuySandwich()
-{
-    return 1;
-}
-
-int32 AUpgradeManager::BuyDrink()
-{
-    return 2;
-}
 
 int32 AUpgradeManager::AddValor()
 {

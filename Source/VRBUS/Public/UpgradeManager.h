@@ -45,14 +45,6 @@ public:
     void UnlockThing(bool isUnlocked);
 
     // Funciones de compra
-    UFUNCTION(BlueprintCallable, Category = "Upgrades")
-    int32 BuyHeadset();
-
-    UFUNCTION(BlueprintCallable, Category = "Upgrades")
-    int32 BuySandwich();
-
-    UFUNCTION(BlueprintCallable, Category = "Upgrades")
-    int32 BuyDrink();
 
     UFUNCTION(BlueprintCallable, Category = "Upgrades")
     int32 AddValor();
