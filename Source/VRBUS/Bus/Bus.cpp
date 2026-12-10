@@ -11,6 +11,11 @@ void ABus::BeginPlay()
 	Super::BeginPlay();
 }
 
+void ABus::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+}
+
 void ABus::DriveUp()
 {
 	UWorld* World = GetWorld();
@@ -21,7 +26,7 @@ void ABus::DriveUp()
 
 	const float DeltaSeconds = World->GetDeltaSeconds();
 
-	Speed = FMath::Clamp(Speed + (DeltaSeconds * 500.0f), 0.0f, SpeedMAX);
+	Speed = FMath::Clamp(Speed + (DeltaSeconds * AccelerationRate), 0.0f, SpeedMax);
 	AddActorLocalOffset(FVector(Speed * DeltaSeconds, 0.0f, 0.0f), false, nullptr, ETeleportType::None);
 }
 
@@ -35,17 +40,17 @@ void ABus::DriveDown()
 
 	const float DeltaSeconds = World->GetDeltaSeconds();
 
-	// Nota: en el Blueprint el pin Min es (SpeedMAX * -0.5) y el pin Max es 1.0
-	const float MinSpeed = SpeedMAX * -0.5f;
+	// En el Blueprint el pin Min es (SpeedMax * -0.5) y el pin Max es 1.0
+	const float MinSpeed = SpeedMax * -0.5f;
 	const float MaxSpeed = 1.0f;
 
-	Speed = FMath::Clamp(Speed - (DeltaSeconds * 500.0f), MinSpeed, MaxSpeed);
+	Speed = FMath::Clamp(Speed - (DeltaSeconds * AccelerationRate), MinSpeed, MaxSpeed);
 	AddActorLocalOffset(FVector(Speed * DeltaSeconds, 0.0f, 0.0f), false, nullptr, ETeleportType::None);
 }
 
 void ABus::DriveLeft()
 {
-	if (FMath::Abs(Speed) <= 10.0f)
+	if (FMath::Abs(Speed) <= MinSpeedToSteer)
 	{
 		return;
 	}
@@ -57,15 +62,15 @@ void ABus::DriveLeft()
 	}
 
 	const float DeltaSeconds = World->GetDeltaSeconds();
-	const float SpeedRatio = FMath::IsNearlyZero(SpeedMAX) ? 0.0f : (Speed / SpeedMAX);
-	const float DeltaYaw = (DeltaSeconds * -60.0f) * SpeedRatio;
+	const float SpeedRatio = FMath::IsNearlyZero(SpeedMax) ? 0.0f : (Speed / SpeedMax);
+	const float DeltaYaw = (DeltaSeconds * -TurnRate) * SpeedRatio;
 
 	AddActorLocalRotation(FRotator(0.0f, DeltaYaw, 0.0f), false, nullptr, ETeleportType::None);
 }
 
 void ABus::DriveRight()
 {
-	if (FMath::Abs(Speed) <= 10.0f)
+	if (FMath::Abs(Speed) <= MinSpeedToSteer)
 	{
 		return;
 	}
@@ -77,8 +82,8 @@ void ABus::DriveRight()
 	}
 
 	const float DeltaSeconds = World->GetDeltaSeconds();
-	const float SpeedRatio = FMath::IsNearlyZero(SpeedMAX) ? 0.0f : (Speed / SpeedMAX);
-	const float DeltaYaw = (DeltaSeconds * 60.0f) * SpeedRatio;
+	const float SpeedRatio = FMath::IsNearlyZero(SpeedMax) ? 0.0f : (Speed / SpeedMax);
+	const float DeltaYaw = (DeltaSeconds * TurnRate) * SpeedRatio;
 
 	AddActorLocalRotation(FRotator(0.0f, DeltaYaw, 0.0f), false, nullptr, ETeleportType::None);
 }
