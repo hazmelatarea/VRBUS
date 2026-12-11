@@ -23,3 +23,8 @@ void UInterfaceTablet::HowManyChange(int change)
 	HowMany += change;
 }
 
+void UInterfaceTablet::CambiarDinero(float NewMoney)
+{
+	ActualMoney = NewMoney;
+}
+
