@@ -55,6 +55,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "VR|Settings")
 	float Gravity = 980.f;
 
+	//Extra distance below the player's feet used to detect the ground
+	UPROPERTY(EditAnywhere, Category = "VR|Settings")
+	float GroundCheckDistance = 10.f;
+
 	// Keys 
 	UPROPERTY(EditAnywhere, Category = "VR|Keys")
 	FKey MoveXKey;
@@ -80,6 +84,9 @@ public:
 	void Jump();
 	void UpdateJump(float DeltaTime);
 
+	//Returns true if there is something solid right below the player
+	bool IsGrounded() const;
+
 private:
 	UPROPERTY()
 	UCameraComponent* Camera;
@@ -92,7 +99,6 @@ private:
 	bool bIsJumping = false;
 	bool bJumpWasPressed = false;
 	float VerticalVelocity = 0.f;
-	float GroundZ = 0.f;
 
 	APlayerController* GetPC() const;
 };
