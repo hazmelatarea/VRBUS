@@ -11,4 +11,4 @@ enum class EGameEstates : uint8
     Day,
     Night,
 	Sleep
-};
+}; 
