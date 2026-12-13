@@ -8,7 +8,10 @@
 /**
  * 
  */
+class ATime;
+
 UCLASS()
+
 class VRBUS_API AGameManager : public AGameModeBase
 {
 	GENERATED_BODY()
@@ -17,6 +20,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GameManager|Estado")
 	EGameEstates ActualState;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "References")
+	ATime* Time = nullptr;
 
 	// Función principal que evalúa ActualState y ejecuta la función correspondiente
 	UFUNCTION(BlueprintCallable, Category = "GameManager|Flujo")
@@ -35,4 +41,5 @@ private:
 	void ActivateDay();
 	void ActivateNight();
 	void ActivateSleep();
+	void FindTime();
 };

@@ -1,4 +1,5 @@
 #include "GameManager.h"
+#include "Time.h"
 #include "Kismet/GameplayStatics.h"
 
 AGameManager::AGameManager()
@@ -57,8 +58,35 @@ void AGameManager::EndActualState()
 	ActiveActualState();
 }
 
+void AGameManager::FindTime()
+{
+	
+	if (!Time)
+	{
+		Time = Cast<ATime>(UGameplayStatics::GetActorOfClass(this, ATime::StaticClass()));
+	}
+}
 void AGameManager::ActivateStart(){};
-void AGameManager::ActivatePreparation() {};
-void AGameManager::ActivateDay() {};
+void AGameManager::ActivatePreparation() 
+{
+	FindTime();
+
+	// Put the game in the morning
+	if (Time)
+	{
+		Time->SetDay();
+	}
+
+};
+void AGameManager::ActivateDay() 
+{
+	FindTime();
+
+	// Start the day cycle (sun starts moving)
+	if (Time)
+	{
+		Time->StartDay();
+	}
+};
 void AGameManager::ActivateNight() {};
 void AGameManager::ActivateSleep() {};
