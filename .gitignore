@@ -73,3 +73,12 @@ Plugins/**/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+
+# Archivos de migracion y copias de seguridad locales
+Backup/
+UpgradeLog*.htm
+
+# Archivos locales generados por Visual Studio / UE 5.7
+.editorconfig
+shadertoolsconfig
+
