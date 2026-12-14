@@ -2,11 +2,15 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+#include "Engine/EngineTypes.h"
 #include "Playe.generated.h"
+
 
 class UControler;
 class USpeedModifierComponent;
 class USphereComponent;
+class UCameraComponent;
+class UInterfaceTablet;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDied);
 
@@ -39,13 +43,26 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VR")
 	UControler* VRController;
 
-	//Add money
-	UFUNCTION(BlueprintCallable, Category = "Stats")
-	void AddMoney(float Amount);
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VR|Driving")
+	AActor* DrivingBus = nullptr;
+
+	UFUNCTION(BlueprintCallable, Category = "VR|Driving")
+	bool EnterBusDrivingMode(AActor* Bus);
+
+	/** Enters the seat while preserving head tracking and remembers the bus-relative door exit view. */
+	UFUNCTION(BlueprintCallable, Category = "VR|Driving")
+	bool EnterBusSeatMode(AActor* Bus, const FTransform& SeatView, const FTransform& ExitView);
+
+	UFUNCTION(BlueprintCallable, Category = "VR|Driving")
+	void ExitBusDrivingMode();
+
+	UFUNCTION(BlueprintPure, Category = "VR|Driving")
+	bool IsDrivingBus() const;
+
 
 	//Spend money
 	UFUNCTION(BlueprintCallable, Category = "Stats")
-	bool SpendMoney(float Amount);
+	void ChangeMoney(float Amount);
 
 	//Checks if the player can afford the amount
 	UFUNCTION(BlueprintPure, Category = "Stats")
@@ -53,4 +70,16 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Stats")
 	void Die();
+	//Para la interfaz de la mano
+	UPROPERTY()
+	UInterfaceTablet* InterfaceTablet = nullptr;
+
+	UFUNCTION(BlueprintCallable, Category = "Stats")
+	void SetInterfaceTablet(UInterfaceTablet* Tablet);
+private:
+	ECollisionEnabled::Type CollisionBeforeDriving = ECollisionEnabled::QueryAndPhysics;
+	FTransform DriverExitViewRelative;
+	bool bHasDriverExitView = false;
+
+	void AlignCameraToView(const FTransform& ViewTransform);
 };

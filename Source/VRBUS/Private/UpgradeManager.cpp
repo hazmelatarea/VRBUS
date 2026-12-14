@@ -19,46 +19,31 @@ void AUpgradeManager::BeginPlay()
 {
     Super::BeginPlay();
 }
-
-void AUpgradeManager::UnlockClientvip()
+void AUpgradeManager::CambiarTipo(int32 value, int NewTipo)
 {
-    ClientVipUNL = true;
+    switch (NewTipo)
+    {
+    case 0:
+        qtipo = ETipoObjeto::Casco;
+        break;
+    case 1:
+        qtipo = ETipoObjeto::Bebida;
+        break;
+    case 2:
+        qtipo = ETipoObjeto::Sandwich;
+        break;
+    default:
+        UE_LOG(LogTemp, Warning, TEXT("Tipo de objeto no válido"));
+        break;
+    }
+	SpawnBox(value, qtipo);
 }
 
-void AUpgradeManager::UnlockClientIndigent()
+void AUpgradeManager::UnlockThing(bool isUnlocked)
 {
-    ClientIndigentUNL = true;
+	isUnlocked = true;
 }
 
-void AUpgradeManager::UnlockHeadset()
-{
-    HeadsetUNL = true;
-}
-
-void AUpgradeManager::UnlockSandwich()
-{
-    SandwichUNL = true;
-}
-
-void AUpgradeManager::UnlockDrink()
-{
-    DrinkUNL = true;
-}
-
-int32 AUpgradeManager::BuyHeadset()
-{
-    return 0;
-}
-
-int32 AUpgradeManager::BuySandwich()
-{
-    return 1;
-}
-
-int32 AUpgradeManager::BuyDrink()
-{
-    return 2;
-}
 
 int32 AUpgradeManager::AddValor()
 {

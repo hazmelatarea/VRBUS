@@ -47,6 +47,9 @@ public:
 
     UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Caja")
     ETipoObjeto GetTipo() const;
+
+
+
     UFUNCTION(BlueprintCallable, Category = "Caja")
     void SpawnObject();
 
