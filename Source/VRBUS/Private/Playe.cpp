@@ -5,6 +5,7 @@
 #include "GameFramework/Actor.h"
 #include "Components/PrimitiveComponent.h"
 #include "Camera/CameraComponent.h"
+#include "InterfaceTablet.h"
 
 APlaye::APlaye()
 {
@@ -19,19 +20,22 @@ APlaye::APlaye()
 
 	VRController = CreateDefaultSubobject<UControler>(TEXT("VRController"));
 	SpeedModifier = CreateDefaultSubobject<USpeedModifierComponent>(TEXT("SpeedModifier"));
-}
 
-void APlaye::AddMoney(float Amount)
+
+}
+void APlaye::SetInterfaceTablet(UInterfaceTablet* Tablet)
 {
-	if (!IsAlive || Amount <= 0.f) return;
+	InterfaceTablet = Tablet;
+}
+void APlaye::ChangeMoney(float Amount)
+{
+	if (!IsAlive || !CanAfford(-Amount)) return;
 	Money += Amount;
-}
 
-bool APlaye::SpendMoney(float Amount)
-{
-	if (!IsAlive || Amount <= 0.f || !CanAfford(Amount)) return false;
-	Money -= Amount;
-	return true;
+	if (InterfaceTablet)
+	{
+		InterfaceTablet->CambiarDinero(Money);
+	}
 }
 
 bool APlaye::CanAfford(float Amount) const

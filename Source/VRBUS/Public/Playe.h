@@ -5,10 +5,12 @@
 #include "Engine/EngineTypes.h"
 #include "Playe.generated.h"
 
+
 class UControler;
 class USpeedModifierComponent;
 class USphereComponent;
 class UCameraComponent;
+class UInterfaceTablet;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDied);
 
@@ -57,13 +59,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "VR|Driving")
 	bool IsDrivingBus() const;
 
-	//Add money
-	UFUNCTION(BlueprintCallable, Category = "Stats")
-	void AddMoney(float Amount);
 
 	//Spend money
 	UFUNCTION(BlueprintCallable, Category = "Stats")
-	bool SpendMoney(float Amount);
+	void ChangeMoney(float Amount);
 
 	//Checks if the player can afford the amount
 	UFUNCTION(BlueprintPure, Category = "Stats")
@@ -71,7 +70,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Stats")
 	void Die();
+	//Para la interfaz de la mano
+	UPROPERTY()
+	UInterfaceTablet* InterfaceTablet = nullptr;
 
+	UFUNCTION(BlueprintCallable, Category = "Stats")
+	void SetInterfaceTablet(UInterfaceTablet* Tablet);
 private:
 	ECollisionEnabled::Type CollisionBeforeDriving = ECollisionEnabled::QueryAndPhysics;
 	FTransform DriverExitViewRelative;
