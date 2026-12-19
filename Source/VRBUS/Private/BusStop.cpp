@@ -1,0 +1,162 @@
+#include "BusStop.h"
+#include "Components/SphereComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/ChildActorComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "ClientSpawner.h"
+#include "Clients.h"
+
+ABusStop::ABusStop()
+{
+	PrimaryActorTick.bCanEverTick = false;
+
+	RootScene = CreateDefaultSubobject<USceneComponent>(TEXT("RootScene"));
+	RootComponent = RootScene;
+
+	ActivationZone = CreateDefaultSubobject<USphereComponent>(TEXT("ActivationZone"));
+	ActivationZone->SetupAttachment(RootComponent);
+	ActivationZone->SetCollisionProfileName(TEXT("Trigger"));
+	ActivationZone->SetGenerateOverlapEvents(true);
+
+	DropOffZone = CreateDefaultSubobject<UBoxComponent>(TEXT("DropOffZone"));
+	DropOffZone->SetupAttachment(RootComponent);
+	DropOffZone->SetCollisionProfileName(TEXT("Trigger"));
+	DropOffZone->SetGenerateOverlapEvents(true);
+}
+
+void ABusStop::BeginPlay()
+{
+	Super::BeginPlay();
+
+	TArray<UChildActorComponent*> ChildActorComps;
+	GetComponents<UChildActorComponent>(ChildActorComps);
+
+	for (UChildActorComponent* ChildComp : ChildActorComps)
+	{
+		if (ChildComp && ChildComp->GetChildActor())
+		{
+			if (AClientSpawner* FoundSpawner = Cast<AClientSpawner>(ChildComp->GetChildActor()))
+			{
+				Spawners.Add(FoundSpawner);
+			}
+		}
+	}
+
+	ActivationZone->OnComponentBeginOverlap.AddDynamic(this, &ABusStop::OnZoneBeginOverlap);
+	ActivationZone->OnComponentEndOverlap.AddDynamic(this, &ABusStop::OnZoneEndOverlap);
+	DropOffZone->OnComponentBeginOverlap.AddDynamic(this, &ABusStop::OnDropOffBeginOverlap);
+
+	OnStopIDTextUpdated(GetStopIDText());
+}
+
+void ABusStop::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	OnStopIDTextUpdated(GetStopIDText());
+}
+
+void ABusStop::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+}
+
+FText ABusStop::GetStopIDText() const
+{
+	if (const UEnum* EnumPtr = StaticEnum<EBusStopID>())
+	{
+		return EnumPtr->GetDisplayNameTextByValue(static_cast<int64>(StopID));
+	}
+	return FText::GetEmpty();
+}
+
+EBusStopID ABusStop::GetRandomOtherDestination() const
+{
+	TArray<EBusStopID> PossibleStops = {
+		EBusStopID::A,
+		EBusStopID::B,
+		EBusStopID::C,
+		EBusStopID::D
+	};
+
+	// Quitar la parada actual para que nunca le toque la misma en la que nació
+	PossibleStops.Remove(StopID);
+
+	const int32 RandomIndex = FMath::RandRange(0, PossibleStops.Num() - 1);
+	return PossibleStops[RandomIndex];
+}
+
+void ABusStop::OnZoneBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	if (OtherActor && OtherActor == PlayerPawn)
+	{
+		if (SpawnedClients.Num() == 0)
+		{
+			SpawnRandomClientsAtStop();
+		}
+	}
+}
+
+void ABusStop::OnZoneEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	if (OtherActor && OtherActor == PlayerPawn)
+	{
+		CleanupUncollectedClients();
+	}
+}
+
+void ABusStop::OnDropOffBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (AClients* EnteringClient = Cast<AClients>(OtherActor))
+	{
+		// Si la parada destino del cliente coincide con esta parada, lo eliminamos
+		if (EnteringClient->DestinationStopID == StopID)
+		{
+			SpawnedClients.Remove(EnteringClient);
+			EnteringClient->Destroy();
+		}
+	}
+}
+
+void ABusStop::SpawnRandomClientsAtStop()
+{
+	if (Spawners.Num() == 0) return;
+
+	const int32 ClientsToSpawn = FMath::RandRange(0, Spawners.Num());
+	if (ClientsToSpawn == 0) return;
+
+	TArray<AClientSpawner*> ShuffledSpawners = Spawners;
+	for (int32 i = ShuffledSpawners.Num() - 1; i > 0; --i)
+	{
+		int32 RandomIndex = FMath::RandRange(0, i);
+		ShuffledSpawners.Swap(i, RandomIndex);
+	}
+
+	for (int32 i = 0; i < ClientsToSpawn; ++i)
+	{
+		if (ShuffledSpawners[i])
+		{
+			AClients* NewClient = ShuffledSpawners[i]->SpawnRandomClient();
+			if (NewClient)
+			{
+				// Asignar destino aleatorio distinto a esta parada y actualizar su cartel
+				NewClient->SetDestinationStop(GetRandomOtherDestination());
+				SpawnedClients.Add(NewClient);
+			}
+		}
+	}
+}
+
+void ABusStop::CleanupUncollectedClients()
+{
+	for (AClients* Client : SpawnedClients)
+	{
+		if (IsValid(Client) && !Client->bIsProtectedFromDespawn)
+		{
+			Client->Destroy();
+		}
+	}
+
+	SpawnedClients.Empty();
+}

@@ -1,26 +1,46 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "BusStopTypes.h"
 #include "Clients.generated.h"
 
 UCLASS()
 class VRBUS_API AClients : public AActor
 {
 	GENERATED_BODY()
-	
-public:	
-	// Sets default values for this actor's properties
+
+public:
 	AClients();
 
 protected:
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	virtual void OnConstruction(const FTransform& Transform) override;
 
-public:	
-	// Called every frame
+public:
 	virtual void Tick(float DeltaTime) override;
 
+	// Protección para que la parada no lo destruya si el jugador ya lo cogió
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Client State")
+	bool bIsProtectedFromDespawn = false;
+
+	// Parada de destino (A, B, C o D)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Client Data")
+	EBusStopID DestinationStopID = EBusStopID::A;
+
+	// Llamar desde el evento OnGrabbed del GrabComponent en BP_Client
+	UFUNCTION(BlueprintCallable, Category = "Client Actions")
+	void MarkAsPickedUp();
+
+	// Asigna el destino desde la BusStop y actualiza el texto del cartel
+	UFUNCTION(BlueprintCallable, Category = "Client Actions")
+	void SetDestinationStop(EBusStopID NewDestination);
+
+	// Devuelve la letra del Enum directamente en formato FText ("A", "B", "C", "D")
+	UFUNCTION(BlueprintPure, Category = "Client Data")
+	FText GetDestinationStopText() const;
+
+	// Evento que recibe BP_Client para pintar el texto en el cartel blanco
+	UFUNCTION(BlueprintImplementableEvent, Category = "Client Events")
+	void OnDestinationTextUpdated(const FText& NewDestinationText);
 };

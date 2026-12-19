@@ -1,27 +1,44 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "Clients.h"
 
-// Sets default values
 AClients::AClients()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
-
+	PrimaryActorTick.bCanEverTick = false;
 }
 
-// Called when the game starts or when spawned
 void AClients::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	OnDestinationTextUpdated(GetDestinationStopText());
 }
 
-// Called every frame
+void AClients::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	OnDestinationTextUpdated(GetDestinationStopText());
+}
+
 void AClients::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
 
+void AClients::MarkAsPickedUp()
+{
+	bIsProtectedFromDespawn = true;
+}
+
+void AClients::SetDestinationStop(EBusStopID NewDestination)
+{
+	DestinationStopID = NewDestination;
+	OnDestinationTextUpdated(GetDestinationStopText());
+}
+
+FText AClients::GetDestinationStopText() const
+{
+	// Extrae directamente el nombre del Enum ("A", "B", "C" o "D")
+	if (const UEnum* EnumPtr = StaticEnum<EBusStopID>())
+	{
+		return EnumPtr->GetDisplayNameTextByValue(static_cast<int64>(DestinationStopID));
+	}
+	return FText::GetEmpty();
+}
