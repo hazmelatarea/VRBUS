@@ -21,6 +21,10 @@ void UInterfaceTablet::UnlockThing()
 void UInterfaceTablet::HowManyChange(int change)
 {
 	HowMany += change;
+	if(HowMany < 0)
+	{
+		HowMany = 0;
+	}
 }
 
 void UInterfaceTablet::CambiarDinero(float NewMoney)

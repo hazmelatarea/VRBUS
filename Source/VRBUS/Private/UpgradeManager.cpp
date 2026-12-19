@@ -36,7 +36,9 @@ void AUpgradeManager::CambiarTipo(int32 value, int NewTipo)
         UE_LOG(LogTemp, Warning, TEXT("Tipo de objeto no válido"));
         break;
     }
-	SpawnBox(value, qtipo);
+    if (value > 0) {
+        SpawnBox(value, qtipo);
+    }
 }
 
 void AUpgradeManager::UnlockThing(bool isUnlocked)
