@@ -76,6 +76,7 @@ void UControler::TickComponent(float DeltaTime, ELevelTick TickType,
 		bJumpWasPressed = bJumpPressed;
 	}
 
+	//Gravity is always applied, not only while jumping
 	UpdateJump(DeltaTime);
 }
 
@@ -145,36 +146,56 @@ void UControler::HandleInteraction()
 	UE_LOG(LogTemp, Log, TEXT("Interacting with: %s"), *HitActor->GetName());
 }
 
+//Check if there is something solid right below the player
+bool UControler::IsGrounded() const
+{
+	if (!PlayerRef) return false;
+
+	//Use the actor bounds (colliding components only) to know where the feet are
+	FVector Origin, Extent;
+	PlayerRef->GetActorBounds(true, Origin, Extent);
+
+	FHitResult Hit;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(PlayerRef);
+
+	//Trace from the center of the player down to the feet plus a small margin
+	const FVector Start = Origin;
+	const FVector End = Start - FVector(0.f, 0.f, Extent.Z + GroundCheckDistance);
+
+	return GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params);
+}
+
 //Initiate jump
 void UControler::Jump()
 {
-	if (!PlayerRef || bIsJumping) return;
+	//Only jump if the player is standing on something
+	if (!PlayerRef || bIsJumping || !IsGrounded()) return;
 
 	bIsJumping = true;
-	GroundZ = PlayerRef->GetActorLocation().Z;
 	VerticalVelocity = JumpForce;
 }
 
-//Jump movement upadte and check for landing
+//Vertical movement update (gravity is always active) and check for landing
 void UControler::UpdateJump(float DeltaTime)
 {
-	if (!PlayerRef || !bIsJumping) return;
+	if (!PlayerRef) return;
 
+	//Gravity always applies, so the player also falls when walking off an object
 	VerticalVelocity -= Gravity * DeltaTime;
 
 	FHitResult Hit;
 	PlayerRef->AddActorWorldOffset(FVector(0.f, 0.f, VerticalVelocity * DeltaTime), true, &Hit);
 
-	if (Hit.bBlockingHit && VerticalVelocity > 0.f)
+	if (Hit.bBlockingHit)
 	{
-		VerticalVelocity = 0.f;
-	}
+		//Hit while falling = landed
+		if (VerticalVelocity < 0.f)
+		{
+			bIsJumping = false;
+		}
 
-	const FVector Location = PlayerRef->GetActorLocation();
-	if (Hit.bBlockingHit || Location.Z <= GroundZ)
-	{
-		PlayerRef->SetActorLocation(FVector(Location.X, Location.Y, FMath::Max(Location.Z, GroundZ)));
-		bIsJumping = false;
+		//Hit while going up = ceiling, or landed: stop vertical movement
 		VerticalVelocity = 0.f;
 	}
 }
