@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Components/SphereComponent.h"
 #include "BusStopTypes.h"
 #include "Clients.generated.h"
 
@@ -16,9 +17,35 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
+	// Referencia al Sphere Collision existente en el Blueprint
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collision")
+	USphereComponent* ItemDeliveryZo;
 
+	// Detectar objetos
+	UFUNCTION()
+	void DetectarObjeto(
+		UPrimitiveComponent* OverlappedComponent,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex,
+		bool bFromSweep,
+		const FHitResult& SweepResult
+	);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Client Data")
+	int TipoDPedidoDCliente = 0;
 public:
 	virtual void Tick(float DeltaTime) override;
+
+	// Dar dinero y destruir objeto
+	UFUNCTION(BlueprintCallable, Category = "Cliente")
+	void HacerFeliz(int Money, AActor* Objeto);
+
+	// Referencia al jugador
+	UPROPERTY()
+	APlaye* Playe = nullptr;
+
+	UFUNCTION(BlueprintCallable, Category = "Stats")
+	void SetPlaye(APlaye* Player);
 
 	// Protección para que la parada no lo destruya si el jugador ya lo cogió
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Client State")
@@ -43,4 +70,6 @@ public:
 	// Evento que recibe BP_Client para pintar el texto en el cartel blanco
 	UFUNCTION(BlueprintImplementableEvent, Category = "Client Events")
 	void OnDestinationTextUpdated(const FText& NewDestinationText);
+
+
 };
