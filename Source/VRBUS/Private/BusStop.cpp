@@ -5,6 +5,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "ClientSpawner.h"
 #include "Clients.h"
+#include "Playe.h"
 
 ABusStop::ABusStop()
 {
@@ -133,6 +134,12 @@ void ABusStop::OnDropOffBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor
 	{
 		if (EnteringClient->DestinationStopID == StopID)
 		{
+			// Sumar dinero al jugador por dejar al cliente en su destino
+			if (APlaye* Player = Cast<APlaye>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0)))
+			{
+				Player->ChangeMoney(10.0f);
+			}
+
 			SpawnedClients.Remove(EnteringClient);
 			EnteringClient->Destroy();
 		}
