@@ -12,17 +12,14 @@ void AClients::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// 1. Generar el pedido antes de pintar el texto del cartel
 	TipoDPedidoDCliente = FMath::RandRange(0, 3);
 	OnDestinationTextUpdated(GetDestinationStopText());
 
-	// 2. Enganchar automáticamente al jugador para que funcionen los pagos
 	if (!Playe)
 	{
 		Playe = Cast<APlaye>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
 	}
 
-	// Buscar el componente llamado ItemDeliveryZone
 	ItemDeliveryZo = Cast<USphereComponent>(
 		GetDefaultSubobjectByName(TEXT("ItemDeliveryZone"))
 	);

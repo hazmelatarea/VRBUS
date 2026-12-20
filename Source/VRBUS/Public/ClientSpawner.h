@@ -6,7 +6,6 @@
 #include "GameFramework/Actor.h"
 #include "ClientSpawner.generated.h"
 
-// Forward declaration de tu clase de clientes
 class AClients;
 
 UCLASS()
@@ -23,11 +22,9 @@ protected:
 	virtual void BeginPlay() override;
 
 public:	
-	// 1. Array donde arrastrarás tus Blueprints hijos de BP_Client
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawner")
 	TArray<TSubclassOf<AClients>> ClientClasses;
 
-	// 2. Función para hacer Spawn de un cliente aleatorio
 	UFUNCTION(BlueprintCallable, Category = "Spawner")
 	AClients* SpawnRandomClient();
 };

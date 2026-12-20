@@ -25,18 +25,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "References")
 	TArray<ABusStop*> BusStops;
 
-	// Función principal que evalúa ActualState y ejecuta la función correspondiente
 	UFUNCTION(BlueprintCallable, Category = "GameManager|Flujo")
 	void ActiveActualState();
 
-	// Función que avanza al siguiente estado y llama a ActiveActualState()
 	UFUNCTION(BlueprintCallable, Category = "GameManager|Flujo")
 	void EndActualState();
 
 private:
 	virtual void BeginPlay() override;
 
-	// Funciones internas donde el GameManager decide qué activar/desactivar en cada fase
 	void ActivateStart();
 	void ActivatePreparation();
 	void ActivateDay();

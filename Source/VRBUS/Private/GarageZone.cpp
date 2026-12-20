@@ -31,7 +31,6 @@ void AGarageZone::OnGarageEndOverlap(UPrimitiveComponent* OverlappedComp, AActor
 	{
 		if (AGameManager* GM = Cast<AGameManager>(UGameplayStatics::GetGameMode(GetWorld())))
 		{
-			// Solo termina Preparation si el juego está actualmente en Preparation
 			if (GM->ActualState == EGameEstates::Preparation)
 			{
 				GM->EndActualState();

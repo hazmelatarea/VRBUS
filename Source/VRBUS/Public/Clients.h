@@ -17,7 +17,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
-	// Referencia al Sphere Collision existente en el Blueprint
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collision")
 	USphereComponent* ItemDeliveryZo;
 
@@ -47,7 +47,6 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Stats")
 	void SetPlaye(APlaye* Player);
 
-	// Protección para que la parada no lo destruya si el jugador ya lo cogió
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Client State")
 	bool bIsProtectedFromDespawn = false;
 
@@ -55,7 +54,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Client Data")
 	EBusStopID DestinationStopID = EBusStopID::A;
 
-	// Llamar desde el evento OnGrabbed del GrabComponent en BP_Client
 	UFUNCTION(BlueprintCallable, Category = "Client Actions")
 	void MarkAsPickedUp();
 

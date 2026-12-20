@@ -106,7 +106,7 @@ EBusStopID ABusStop::GetRandomOtherDestination() const
 
 void ABusStop::OnZoneBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	// Candado 1: Si no es de día, bloquea el spawn al acercarse
+	// Si no es de día, bloquea el spawn al acercarse
 	if (!bCanSpawnClients) return;
 
 	APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
@@ -148,7 +148,6 @@ void ABusStop::OnDropOffBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor
 
 void ABusStop::SpawnRandomClientsAtStop()
 {
-	// Candado 2: Ninguna llamada externa o interna puede spawnear si bCanSpawnClients es false
 	if (!bCanSpawnClients || Spawners.Num() == 0) return;
 
 	const int32 ClientsToSpawn = FMath::RandRange(0, Spawners.Num());
