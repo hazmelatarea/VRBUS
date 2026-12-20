@@ -20,7 +20,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tablet")
 	int32 HowMany;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tablet")
-	float ActualMoney;
+	int ActualMoney;
 	UFUNCTION(BlueprintCallable)
 	void CerrarWidget();
 	UFUNCTION(BlueprintCallable)
@@ -31,6 +31,6 @@ public:
 	void HowManyChange(int Change);
 
 	UFUNCTION(BlueprintCallable)
-	void CambiarDinero(float NewMoney);
+	void CambiarDinero(int NewMoney);
 
 };

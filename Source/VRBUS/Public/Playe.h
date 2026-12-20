@@ -30,7 +30,7 @@ public:
 
 	// Player money
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
-	float Money = 0.f;
+	int Money = 0;
 
 	// Player Alive status
 	UPROPERTY(BlueprintReadOnly, Category = "Stats")
@@ -62,7 +62,7 @@ public:
 
 	//Spend money
 	UFUNCTION(BlueprintCallable, Category = "Stats")
-	void ChangeMoney(float Amount);
+	void ChangeMoney(int Amount);
 
 	//Checks if the player can afford the amount
 	UFUNCTION(BlueprintPure, Category = "Stats")

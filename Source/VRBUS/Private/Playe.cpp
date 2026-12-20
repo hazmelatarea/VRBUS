@@ -27,15 +27,13 @@ void APlaye::SetInterfaceTablet(UInterfaceTablet* Tablet)
 {
 	InterfaceTablet = Tablet;
 }
-void APlaye::ChangeMoney(float Amount)
+void APlaye::ChangeMoney(int Amount)
 {
 	if (!IsAlive || !CanAfford(-Amount)) return;
 	Money += Amount;
 
-	if (InterfaceTablet)
-	{
-		InterfaceTablet->CambiarDinero(Money);
-	}
+	InterfaceTablet->CambiarDinero(Money);
+
 }
 
 bool APlaye::CanAfford(float Amount) const
