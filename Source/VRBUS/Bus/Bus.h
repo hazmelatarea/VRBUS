@@ -29,7 +29,13 @@ public:
 	void ApplyUpgrade(UObject* Upgrade);
 	virtual void ApplyUpgrade_Implementation(UObject* Upgrade);
 
+	UFUNCTION(BlueprintCallable, Category = "Bus")
+	virtual void Steer(float SteerInput);
+
 	// --- Variables ---
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bus")
+	float TurnSpeedDegPerSec = 60.0f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bus")
 	float Speed = 0.0f;
 

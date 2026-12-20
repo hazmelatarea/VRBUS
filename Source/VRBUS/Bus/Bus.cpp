@@ -92,3 +92,24 @@ void ABus::ApplyUpgrade_Implementation(UObject* Upgrade)
 
 	AppliedUpgrades.AddUnique(Upgrade);
 }
+
+void ABus::Steer(float SteerInput)
+{
+	const float ClampedSteer = FMath::Clamp(SteerInput, -1.0f, 1.0f);
+	if (FMath::IsNearlyZero(ClampedSteer, 0.05f) || FMath::Abs(Speed) <= 10.0f)
+	{
+		return;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	const float DeltaSeconds = World->GetDeltaSeconds();
+	const float SpeedRatio = FMath::IsNearlyZero(SpeedMAX) ? 0.0f : (Speed / SpeedMAX);
+	const float DeltaYaw = DeltaSeconds * TurnSpeedDegPerSec * ClampedSteer * SpeedRatio;
+
+	AddActorLocalRotation(FRotator(0.0f, DeltaYaw, 0.0f), false, nullptr, ETeleportType::None);
+}
