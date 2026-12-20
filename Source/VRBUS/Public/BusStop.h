@@ -36,7 +36,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components")
 	UBoxComponent* DropOffZone;
 
-	// Identificador de esta parada (A, B, C o D)
+	// Identificador de esta parada (A, B, C, D)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BusStop")
 	EBusStopID StopID = EBusStopID::A;
 
@@ -50,11 +50,11 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BusStop")
 	TArray<AClients*> SpawnedClients;
 
-	// Activa el spawn de clientes (llamado por GameManager en estado Day)
+	// Activa el spawn de clientes
 	UFUNCTION(BlueprintCallable, Category = "BusStop")
 	void EnableSpawning();
 
-	// Desactiva el spawn y limpia los clientes que seguían esperando (llamado por GameManager en Night/Start)
+	// Desactiva el spawn y limpia los clientes que seguían esperando
 	UFUNCTION(BlueprintCallable, Category = "BusStop")
 	void DisableSpawning();
 
@@ -68,12 +68,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "BusStop")
 	FText GetStopIDText() const;
 
-	// Evento que recibe BP_BusStop para actualizar el cartel azul con letras blancas
+	// Evento que recibe BP_BusStop para actualizar el cartel
 	UFUNCTION(BlueprintImplementableEvent, Category = "BusStop Events")
 	void OnStopIDTextUpdated(const FText& NewStopIDText);
 
 private:
-	// Elige una parada aleatoria distinta a StopID
+	// Elige una parada aleatoria distinta a la actual
 	EBusStopID GetRandomOtherDestination() const;
 
 	UFUNCTION()
