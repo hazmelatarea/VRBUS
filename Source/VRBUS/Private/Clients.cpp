@@ -11,7 +11,7 @@ AClients::AClients()
 void AClients::BeginPlay()
 {
     Super::BeginPlay();
-
+    TipoDPedidoDCliente = FMath::RandRange(0, 3);
     // Buscar el componente llamado ItemDeliveryZone
     ItemDeliveryZo = Cast<USphereComponent>(
         GetDefaultSubobjectByName(TEXT("ItemDeliveryZone"))
@@ -48,18 +48,22 @@ void AClients::DetectarObjeto(
 {
     if (!OtherActor)
         return;
-
+    if (TipoDPedidoDCliente == 1) {
     if (OtherActor->ActorHasTag(FName("Cascos")))
     {
         HacerFeliz(10, OtherActor);
     }
-    else if (OtherActor->ActorHasTag(FName("Drink")))
+    }    if (TipoDPedidoDCliente == 2) {
+    if (OtherActor->ActorHasTag(FName("Drink")))
     {
         HacerFeliz(15, OtherActor);
     }
-    else if (OtherActor->ActorHasTag(FName("Sandwich")))
+    }
+    if (TipoDPedidoDCliente == 3) {
+    if (OtherActor->ActorHasTag(FName("Sandwich")))
     {
         HacerFeliz(20, OtherActor);
+    }
     }
 }
 

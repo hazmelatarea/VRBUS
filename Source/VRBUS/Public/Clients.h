@@ -49,4 +49,7 @@ public:
     void SetPlaye(APlaye* Player);
 
     virtual void Tick(float DeltaTime) override;
+
+private:
+	int TipoDPedidoDCliente = 0;
 };
