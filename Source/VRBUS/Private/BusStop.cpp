@@ -20,6 +20,7 @@ ABusStop::ABusStop()
 
 	DropOffZone = CreateDefaultSubobject<UBoxComponent>(TEXT("DropOffZone"));
 	DropOffZone->SetupAttachment(RootComponent);
+	DropOffZone->SetBoxExtent(FVector(150.0f, 150.0f, 100.0f));
 	DropOffZone->SetCollisionProfileName(TEXT("Trigger"));
 	DropOffZone->SetGenerateOverlapEvents(true);
 }
@@ -96,7 +97,6 @@ EBusStopID ABusStop::GetRandomOtherDestination() const
 		EBusStopID::D
 	};
 
-	// Quitar la parada actual para que nunca le toque la misma en la que nació
 	PossibleStops.Remove(StopID);
 
 	const int32 RandomIndex = FMath::RandRange(0, PossibleStops.Num() - 1);
@@ -105,6 +105,9 @@ EBusStopID ABusStop::GetRandomOtherDestination() const
 
 void ABusStop::OnZoneBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
+	// Candado 1: Si no es de día, bloquea el spawn al acercarse
+	if (!bCanSpawnClients) return;
+
 	APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
 	if (OtherActor && OtherActor == PlayerPawn)
 	{
@@ -128,7 +131,6 @@ void ABusStop::OnDropOffBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor
 {
 	if (AClients* EnteringClient = Cast<AClients>(OtherActor))
 	{
-		// Si la parada destino del cliente coincide con esta parada, lo eliminamos
 		if (EnteringClient->DestinationStopID == StopID)
 		{
 			SpawnedClients.Remove(EnteringClient);
@@ -139,7 +141,8 @@ void ABusStop::OnDropOffBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor
 
 void ABusStop::SpawnRandomClientsAtStop()
 {
-	if (Spawners.Num() == 0) return;
+	// Candado 2: Ninguna llamada externa o interna puede spawnear si bCanSpawnClients es false
+	if (!bCanSpawnClients || Spawners.Num() == 0) return;
 
 	const int32 ClientsToSpawn = FMath::RandRange(0, Spawners.Num());
 	if (ClientsToSpawn == 0) return;
@@ -158,7 +161,6 @@ void ABusStop::SpawnRandomClientsAtStop()
 			AClients* NewClient = ShuffledSpawners[i]->SpawnRandomClient();
 			if (NewClient)
 			{
-				// Asignar destino aleatorio distinto a esta parada y actualizar su cartel
 				NewClient->SetDestinationStop(GetRandomOtherDestination());
 				SpawnedClients.Add(NewClient);
 			}
