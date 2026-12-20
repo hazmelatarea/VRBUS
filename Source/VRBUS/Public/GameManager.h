@@ -5,10 +5,8 @@
 #include "EGameEstates.h"
 #include "GameManager.generated.h"
 
-/**
- * 
- */
 class ATime;
+class ABusStop;
 
 UCLASS()
 
@@ -23,6 +21,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "References")
 	ATime* Time = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "References")
+	TArray<ABusStop*> BusStops;
 
 	// Función principal que evalúa ActualState y ejecuta la función correspondiente
 	UFUNCTION(BlueprintCallable, Category = "GameManager|Flujo")
@@ -41,5 +42,8 @@ private:
 	void ActivateDay();
 	void ActivateNight();
 	void ActivateSleep();
+
 	void FindTime();
+	void FindBusStops();
+	void SetAllBusStopsSpawning(bool bEnable);
 };

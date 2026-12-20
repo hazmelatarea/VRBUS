@@ -60,6 +60,24 @@ void ABusStop::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 }
 
+void ABusStop::EnableSpawning()
+{
+	bCanSpawnClients = true;
+
+	// Si el Player ya estaba dentro de la esfera cuando empezó el día, spawnea de inmediato
+	APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	if (PlayerPawn && ActivationZone->IsOverlappingActor(PlayerPawn) && SpawnedClients.Num() == 0)
+	{
+		SpawnRandomClientsAtStop();
+	}
+}
+
+void ABusStop::DisableSpawning()
+{
+	bCanSpawnClients = false;
+	CleanupUncollectedClients();
+}
+
 FText ABusStop::GetStopIDText() const
 {
 	if (const UEnum* EnumPtr = StaticEnum<EBusStopID>())
