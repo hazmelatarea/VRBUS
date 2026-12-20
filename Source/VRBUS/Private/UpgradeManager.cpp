@@ -75,7 +75,7 @@ ACajaObjetos* AUpgradeManager::SpawnBox(int32 value, ETipoObjeto tipo)
     }
 
     // Posicion y rotacion de spawn
-    FVector SpawnLocation = GetActorLocation();
+    FVector SpawnLocation = FVector(-2426, 4733, 1080);
     FRotator SpawnRotation = GetActorRotation();
 
     // Configuracion del spawn
