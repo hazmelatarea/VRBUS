@@ -40,11 +40,23 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BusStop")
 	EBusStopID StopID = EBusStopID::A;
 
+	// Controla si esta parada tiene permiso para hacer spawn de clientes
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BusStop")
+	bool bCanSpawnClients = false;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BusStop")
 	TArray<AClientSpawner*> Spawners;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BusStop")
 	TArray<AClients*> SpawnedClients;
+
+	// Activa el spawn de clientes (llamado por GameManager en estado Day)
+	UFUNCTION(BlueprintCallable, Category = "BusStop")
+	void EnableSpawning();
+
+	// Desactiva el spawn y limpia los clientes que seguían esperando (llamado por GameManager en Night/Start)
+	UFUNCTION(BlueprintCallable, Category = "BusStop")
+	void DisableSpawning();
 
 	UFUNCTION(BlueprintCallable, Category = "BusStop")
 	void SpawnRandomClientsAtStop();
